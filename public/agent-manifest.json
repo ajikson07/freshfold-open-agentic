@@ -1,0 +1,82 @@
+{
+  "brand": "FreshFold Laundry Assistant",
+  "networks": [
+    {
+      "name": "freshfold_laundry",
+      "front_man": "freshfold_assistant",
+      "hocon": "./freshfold_laundry.network.json",
+      "description": "Ask about laundry services, prices and pickup times in Abuja, check availability, and book a pickup. Built for humans and for other agents.",
+      "tags": [
+        "agentified-website",
+        "laundry",
+        "booking",
+        "nigeria"
+      ],
+      "sample_queries": [
+        "How much is wash and fold?",
+        "Book a pickup tomorrow at 10am in Wuse for two bags, my name is Adaeze",
+        "What pickup times are free on Saturday?",
+        "Do you dry clean agbada, and how long does it take?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": true,
+    "byok_router": "https://api.otari.ai/api/v1",
+    "note": "Works with no key in grounded demo mode. Visitors may add their own Otari or OpenAI compatible key in AI model settings."
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "No outbound peer calls. Other agent sites may load this network after their visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "freshfold_laundry",
+    "front_man": "freshfold_assistant",
+    "available": false,
+    "reason": "Static plus serverless bundle. Agents use the published network and the JSON API in /api."
+  },
+  "theme": {
+    "primary": "#0f766e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "freshfold_laundry",
+        "front_man": "freshfold_assistant",
+        "aliases": [
+          "freshfold_laundry",
+          "freshfold_assistant"
+        ],
+        "url": "freshfold_laundry"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": true,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": [
+      "get_services",
+      "check_availability",
+      "quote_booking",
+      "create_booking",
+      "get_booking"
+    ]
+  }
+}

@@ -1,0 +1,1 @@
+{"name":"freshfold-open-agentic","version":"1.0.0","private":true,"type":"module","scripts":{"test":"node test/core.test.mjs","dev":"npx serve public -l 8080"}}
