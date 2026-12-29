@@ -40,7 +40,7 @@
     "reason": "Static plus serverless bundle. Agents use the published network and the JSON API in /api."
   },
   "theme": {
-    "primary": "#0f766e"
+    "primary": "#075985"
   },
   "linking": {
     "protocol": "nsdeploy-link/v1",

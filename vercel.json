@@ -1,1 +1,1 @@
-{"headers":[{"source":"/(agent-manifest.json|agent-network.json|freshfold_laundry.network.json|links.json|data.json)","headers":[{"key":"Access-Control-Allow-Origin","value":"*"},{"key":"Content-Type","value":"application/json"}]}]}
+{"headers": [{"source": "/(agent-manifest.json|agent-network.json|freshfold_laundry.network.json|links.json)", "headers": [{"key": "Access-Control-Allow-Origin", "value": "*"}, {"key": "Content-Type", "value": "application/json"}]}]}

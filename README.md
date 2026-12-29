@@ -27,7 +27,15 @@ customer confirming, while humans use the same page normally.
   plus agent chat with trace and confirmation before any booking write.
 - CORS on public JSON via `vercel.json` and API handlers.
 
+## Single source of truth
+`public/catalog.js` is the only place services, prices, areas, pickup slots,
+hours and delivery rules are defined. The customer price list, booking form,
+browser agent, site actions and Vercel API all import it, so they cannot
+quote different prices. Tests compare the catalog, agent replies, quote logic
+and API handlers for every service.
+
 ## Agent API
+- `GET /api/catalog`
 - `GET /api/services`
 - `GET /api/availability?date=2027-01-09`
 - `POST /api/book` with `{"action":"quote","service_id":"wash-fold","quantity":2}`
@@ -53,15 +61,14 @@ Deploy on Vercel, import repo, no build command, output is `public` with
 Video must be under 2 minutes, public on YouTube, Ajikson explaining himself,
 no AI narration.
 
-## Remaining
-Deploy to a public URL, run organisers Stage 1 conformance checker against it,
-screenshots, Devpost description, demo video with Ajikson narration, submit
-before 11 January 5:00pm WAT. Optional, Otari key for live LLM mode and
-NANDA Index registration.
+## Live site
+https://freshfold-open-agentic.vercel.app
 
-## Deploy to Vercel, steps for Ajikson
-1. Push this folder to a new GitHub repo, for example `freshfold-open-agentic`, public.
-2. Sign in at vercel.com with GitHub, Add New Project, import that repo.
-3. Framework preset Other, no build command, output directory `public`. The `api` folder becomes serverless functions automatically. No environment variables needed.
-4. Deploy, copy the public URL, then check `/agent-manifest.json`, `/api/services`, and the agent booking chip on the live site.
-5. Run the organisers Stage 1 conformance checker against the live URL, fix anything it flags, then Devpost description, screenshots from `screenshots/`, and the under two minute demo video narrated by Ajikson himself.
+The public GitHub repo is connected to Vercel, so pushes to `main` deploy
+the static site in `public` and the serverless functions in `api`.
+
+## Remaining
+Run the organisers Stage 1 conformance checker against the live URL,
+Devpost description, screenshots, and the under two minute demo video
+narrated by Ajikson himself, then submit before 11 January 5:00pm WAT.
+Optional, Otari key for live LLM mode and NANDA Index registration.

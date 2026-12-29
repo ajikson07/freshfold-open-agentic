@@ -2,7 +2,8 @@
 // Loads and validates agent-manifest.json + the resolved network JSON,
 // then runs the front agent in the browser. Grounded demo mode needs no key.
 // Optional BYOK: visitor key stays in this browser and goes only to their router.
-import { SERVICES, AREAS, getServices, checkAvailability, quoteBooking, validateBooking, makeReference, naira } from "./booking-core.js";
+import { CATALOG, DELIVERY_FEE, FREE_DELIVERY_OVER, SERVICES, AREAS, SLOTS, naira } from "./catalog.js";
+import { getServices, checkAvailability, quoteBooking, validateBooking, makeReference } from "./booking-core.js";
 
 export async function loadNetwork(base = ".") {
   const manifest = await (await fetch(base + "/agent-manifest.json")).json();
@@ -44,10 +45,9 @@ export const siteActions = {
 
 function parseIntent(text) {
   const t = text.toLowerCase();
-  const service = SERVICES.find((s) =>
-    t.includes(s.id.replace("-", " ")) ||
+  const service = SERVICES.find((s) => t.includes(s.name.toLowerCase()) || t.includes(s.id.replace("-", " "))) || SERVICES.find((s) =>
     (s.id === "wash-fold" && /wash.*fold|laundry bag/.test(t)) ||
-    (s.id === "wash-iron" && /iron|press/.test(t)) ||
+    (s.id === "wash-iron" && /\biron(?:ing)?\b|\bpress(?:ed|ing)?\b/.test(t)) ||
     (s.id === "dry-clean" && /dry clean|agbada|suit/.test(t)) ||
     (s.id === "express" && /express|same day|urgent/.test(t)) ||
     (s.id === "bedding" && /duvet|bedding|bed ?sheet|curtain/.test(t)));
@@ -89,11 +89,20 @@ export class FreshFoldAgent {
     if (refMatch) { log("site_action website_get_booking "+refMatch[0].toUpperCase()); const r=await siteActions.website_get_booking({reference:refMatch[0]}); return { reply: r.ok ? `Booking ${r.booking.reference}: ${r.booking.quantity} x ${r.booking.service_name||r.booking.service_id} for ${r.booking.customer_name}, pickup ${r.booking.area} ${r.booking.date} ${r.booking.time}, total ${naira(r.booking.total)}, status ${r.booking.status}.` : r.reason, trace:this.trace }; }
     if (/who|where|hours|open|area|deliver/.test(t) && !/book|pickup/.test(t)) {
       log("site_action website_get_services");
-      return { reply: `We are FreshFold Laundry in Abuja, open Monday to Saturday, 7am to 9pm. We pick up in ${AREAS.join(", ")}. Delivery is ${naira(1000)}, free on orders over ${naira(10000)}.`, trace: this.trace };
+      return { reply: `We are ${CATALOG.business.name} in ${CATALOG.business.city}, open ${CATALOG.business.hoursLabel}. We pick up in ${AREAS.join(", ")}. Delivery is ${naira(DELIVERY_FEE)}, free on orders of ${naira(FREE_DELIVERY_OVER)} or more.`, trace: this.trace };
     }
     if (/price|how much|cost|services|offer/.test(t) && !/book/.test(t)) {
       log("site_action website_get_services");
-      const lines = SERVICES.map((s) => `${s.name}, ${naira(s.price)} ${s.unit}, ready in ${s.turnaround}`).join(". ");
+      const parsed = parseIntent(text);
+      if (parsed.service) {
+        const hasQuantity = /(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(bags?|pieces?|sets?|shirts?|suits?|duvets?)/.test(t);
+        if (hasQuantity) {
+          const quote = quoteBooking(parsed.service.id, parsed.quantity);
+          return { reply: `${parsed.quantity} x ${parsed.service.name} is ${naira(quote.subtotal)} at ${naira(parsed.service.price)} ${parsed.service.unit}. With delivery, the total is ${naira(quote.total)}${quote.delivery_fee === 0 ? ", because delivery is free at that amount" : ""}. It is ready in ${parsed.service.turnaround}.`, trace: this.trace };
+        }
+        return { reply: `${parsed.service.name} is ${naira(parsed.service.price)} ${parsed.service.unit}, ready in ${parsed.service.turnaround}. Delivery is ${naira(DELIVERY_FEE)}, free on orders of ${naira(FREE_DELIVERY_OVER)} or more.`, trace: this.trace };
+      }
+      const lines = SERVICES.map((service) => `${service.name}, ${naira(service.price)} ${service.unit}, ready in ${service.turnaround}`).join(". ");
       return { reply: lines + ". Which one would you like to book?", trace: this.trace };
     }
     if (/free|available|slots?|times/.test(t) && !/book/.test(t)) {
@@ -110,7 +119,7 @@ export class FreshFoldAgent {
       const missing = [];
       if (!p.service) missing.push("which service");
       if (!p.area) missing.push("your area, we serve " + AREAS.join(", "));
-      if (!p.time) missing.push("a pickup time, 08:00, 10:00, 12:00, 14:00, 16:00 or 18:00");
+      if (!p.time) missing.push("a pickup time, " + SLOTS.join(", "));
       if (!p.name) missing.push("your name");
       if (missing.length) { this.draft=p; return { reply: "I can book that. I still need " + missing.join(", ") + ".", trace: this.trace }; }
       this.draft=null;

@@ -33,7 +33,7 @@
       "function": {
         "description": "Works out the right service, quantity, pickup slot and total, then prepares a booking for confirmation."
       },
-      "instructions": "Use grounded service and availability results only. Quote the total including delivery fee, and mention free delivery over ten thousand naira when it applies. Hand the prepared booking back to the front agent for visitor confirmation before anything is saved.",
+      "instructions": "Use grounded service and availability results only. Quote the total including delivery fee, and mention the free delivery threshold returned by the site action when it applies. Hand the prepared booking back to the front agent for visitor confirmation before anything is saved.",
       "tools": [
         "website_get_services",
         "website_check_availability",
