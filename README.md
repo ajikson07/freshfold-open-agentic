@@ -62,7 +62,7 @@ Video must be under 2 minutes, public on YouTube, Ajikson explaining himself,
 no AI narration.
 
 ## Photo credit
-Hero photo by Sarah Chai on Pexels: https://www.pexels.com/photo/a-woman-doing-laundry-7282784/
+Hero photo by American Cleaning Institute on Pexels: https://www.pexels.com/photo/happy-woman-doing-laundry-in-bright-home-interior-33784706/
 
 ## Live site
 https://freshfold-open-agentic.vercel.app
