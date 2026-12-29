@@ -61,6 +61,9 @@ Deploy on Vercel, import repo, no build command, output is `public` with
 Video must be under 2 minutes, public on YouTube, Ajikson explaining himself,
 no AI narration.
 
+## Photo credit
+Hero photo by Sarah Chai on Pexels: https://www.pexels.com/photo/a-woman-doing-laundry-7282784/
+
 ## Live site
 https://freshfold-open-agentic.vercel.app
 
