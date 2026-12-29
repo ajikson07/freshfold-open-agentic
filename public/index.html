@@ -53,6 +53,11 @@
     .strip-icon{flex:0 0 44px;width:44px;height:44px;border-radius:14px;background:var(--sky-soft);display:grid;place-items:center;color:var(--blue-dark)}
     .strip-card strong{display:block;color:var(--navy)}
     .strip-card p{margin:2px 0 0;color:var(--muted);font-size:14px}
+    .agent-bridge{margin:22px 0 0;border-radius:24px;padding:26px 30px;background:linear-gradient(120deg,var(--navy),var(--blue-dark) 62%,var(--sky));color:#fff;display:flex;align-items:center;justify-content:space-between;gap:28px;box-shadow:0 18px 42px rgba(3,105,161,.2)}
+    .agent-bridge h2{color:#fff;font-size:clamp(24px,3vw,34px);margin:0 0 7px;max-width:760px}
+    .agent-bridge p{color:#dbeafe;margin:0;max-width:780px}
+    .agent-bridge .kicker{color:#7dd3fc}
+    .agent-bridge a{flex:0 0 auto}
     section{scroll-margin-top:96px}
     .section{padding:72px 0 0}
     .section-head{max-width:760px;margin-bottom:28px}
@@ -136,6 +141,7 @@
       .hero{min-height:0;background-color:var(--navy);background-image:linear-gradient(180deg,rgba(4,42,72,0) 0,rgba(4,42,72,.08) 250px,rgba(4,42,72,.9) 335px,var(--navy) 415px),url("./images/freshfold-laundry-hero.jpg");background-size:100% 100%,auto 470px;background-position:center,58% top;align-items:flex-end}
       .hero-inner{padding:345px 22px 42px}
       .service-strip,.steps{grid-template-columns:1fr}
+      .agent-bridge{align-items:flex-start;flex-direction:column;padding:25px}
       .services{grid-template-columns:repeat(2,1fr)}
       .price-intro{padding:32px}
       .price-list{padding:10px 20px}
@@ -222,6 +228,15 @@
         <div><strong data-hours-title>Open Monday to Saturday</strong><p data-hours-copy>Pickup times are shown when you book.</p></div>
       </article>
     </div>
+
+    <section class="agent-bridge" aria-labelledby="agent-bridge-title">
+      <div>
+        <span class="kicker">Agent ready, customer friendly</span>
+        <h2 id="agent-bridge-title">Book yourself, ask our assistant, or let your own AI agent book through FreshFold’s public agent network.</h2>
+        <p>Another AI agent can discover our services, read the same synchronized price list shown here, check pickup availability, confirm the details with you, and complete the booking.</p>
+      </div>
+      <a class="btn light" href="#judges-agents" data-open-judges>See how it works</a>
+    </section>
 
     <section class="section" id="services" aria-labelledby="services-title">
       <div class="section-head center">
@@ -350,10 +365,10 @@
       </div>
     </section>
 
-    <aside class="judges" aria-label="Technical information for judges and other agents">
-      <details>
+    <aside class="judges" id="judges-agents" aria-label="Technical information for judges and other agents">
+      <details id="judgesDetails">
         <summary>For judges and other agents</summary>
-        <p>FreshFold Laundry keeps its customer experience simple while publishing the files other agents need in the background.</p>
+        <p>Many Nigerian small businesses are found through calls and WhatsApp, so a customer’s AI agent cannot discover or book them. FreshFold Laundry keeps its customer experience simple while publishing the agent network other AI systems need to find its services, quote the same prices, check availability, and book only after customer confirmation.</p>
         <ul>
           <li><a href="./agent-manifest.json">Agent manifest</a></li>
           <li><a href="./freshfold_laundry.network.json">Agent network</a></li>
@@ -381,6 +396,9 @@
     import { FreshFoldAgent, loadNetwork } from "./runtime.js";
 
     const $ = (selector) => document.querySelector(selector);
+    const openJudges = () => { const details = $("#judgesDetails"); if (details) details.open = true; };
+    document.querySelector("[data-open-judges]")?.addEventListener("click", openJudges);
+    if (location.hash === "#judges-agents") openJudges();
     const setText = (selector, text) => { const el = $(selector); if (el) el.textContent = text; };
     const areasText = AREAS.join(", ");
     const deliveryText = `${naira(DELIVERY_FEE)} delivery, free on orders of ${naira(FREE_DELIVERY_OVER)} or more`;

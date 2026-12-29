@@ -5,10 +5,14 @@ Built for the Open Agentic Web Challenge (Cognizant, MIT NANDA, Mozilla, AWS).
 Deadline 11 January 2027, 5:00pm WAT.
 
 ## Proposal in one line
+FreshFold Laundry is not a laundry chatbot. It is proof that a Nigerian small
+business can become agent ready without losing its normal customer website.
 Most small businesses in Nigeria live on phone calls and WhatsApp, invisible to
 AI agents. FreshFold publishes a conforming agent network, so a customer's own
 agent can discover the laundry, check prices and pickup slots, and book with the
-customer confirming, while humans use the same page normally.
+customer confirming, while humans book normally or ask the FreshFold assistant
+on the same page. Customers see an assistant, while judges and other AI
+systems see the public agent network underneath.
 
 ## Spec conformance (MVP Profile 0.3)
 - `public/agent-manifest.json` index with network name, `front_man`, `hocon`
@@ -24,7 +28,9 @@ customer confirming, while humans use the same page normally.
   browser, grounded demo mode with no key, optional BYOK settings where the
   key stays in the visitor browser.
 - Interface for users and agents on `public/index.html`, human booking form
-  plus agent chat with trace and confirmation before any booking write.
+  plus a customer facing assistant, a visible agent ready bridge for judges,
+  technical agent links in a discreet section, and confirmation before any
+  booking write.
 - CORS on public JSON via `vercel.json` and API handlers.
 
 ## Single source of truth
