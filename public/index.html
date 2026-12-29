@@ -328,19 +328,19 @@
           <div class="chat" id="chat" aria-live="polite" aria-label="Conversation with the FreshFold Laundry assistant"></div>
           <form class="chat-row" id="chatForm">
             <label class="small" for="chatInput" style="position:absolute;left:-9999px">Message the FreshFold Laundry assistant</label>
-            <input id="chatInput" placeholder="Ask about a price, or book in plain words" autocomplete="off">
-            <button class="btn" type="submit">Send</button>
+            <input id="chatInput" data-agent-check="input" placeholder="Ask about a price, or book in plain words" autocomplete="off">
+            <button class="btn" type="submit" data-agent-check="send">Send</button>
           </form>
           <details>
             <summary>Assistant model settings</summary>
-            <p class="small">Optional. The assistant works without a key. If you add your own model key, it stays in this browser and is sent only to the provider you choose.</p>
+            <p class="small">Optional. The assistant works without a key in grounded mode. If you add your own model key, the published agent network runs through your chosen provider, and the key stays in this browser and is sent only to that provider.</p>
             <label for="byokUrl">Provider URL</label>
-            <input id="byokUrl" placeholder="https://api.otari.ai/api/v1">
+            <input id="byokUrl" value="https://api.otari.ai/api/v1" autocomplete="off">
             <label for="byokModel">Model</label>
-            <input id="byokModel" placeholder="alibaba/qwen3.8-flash">
+            <input id="byokModel" value="alibaba/qwen3.8-flash" autocomplete="off">
             <label for="byokKey">API key</label>
-            <input id="byokKey" type="password" placeholder="Stored only in this browser">
-            <p><button class="btn small" id="byokSave" type="button">Save in this browser</button> <button class="btn small" id="byokClear" type="button">Delete</button></p>
+            <input id="byokKey" data-agent-check="key" type="password" placeholder="Stored only in this browser" autocomplete="off">
+            <p><button class="btn small" id="byokSave" data-agent-check="key-save" type="button">Save in this browser</button> <button class="btn small" id="byokClear" type="button">Delete</button></p>
           </details>
           <details>
             <summary>Assistant activity</summary>
@@ -511,21 +511,29 @@
     document.querySelectorAll(".chip").forEach((chip) => chip.addEventListener("click", () => ask(chip.textContent.trim())));
 
     try {
-      await loadNetwork(".");
-      $("#agentStatus").textContent = "Ready to help with prices, pickup times and booking.";
+      const networkData = await loadNetwork(".");
+      agent.setNetwork(networkData);
+      $("#agentStatus").textContent = agent.modelSettings().key
+        ? "Ready. Your saved model provider will run the FreshFold agent network."
+        : "Ready to help with prices, pickup times and booking.";
     } catch {
       $("#agentStatus").textContent = "The assistant could not load. You can still book with the form.";
     }
     addMessage("Hello, I am the FreshFold Laundry assistant. Ask me about prices or pickup times, or tell me what you would like to book.", "agent");
 
+    try {
+      const saved = JSON.parse(localStorage.getItem("freshfold-byok") || "null");
+      if (saved?.url) $("#byokUrl").value = saved.url;
+      if (saved?.model) $("#byokModel").value = saved.model;
+    } catch {}
     $("#byokSave").addEventListener("click", () => {
       localStorage.setItem("freshfold-byok", JSON.stringify({ url: $("#byokUrl").value, model: $("#byokModel").value, key: $("#byokKey").value }));
-      $("#agentStatus").textContent = "Model settings saved in this browser.";
+      $("#agentStatus").textContent = "Model settings saved. The assistant will now run through your chosen provider.";
     });
     $("#byokClear").addEventListener("click", () => {
       localStorage.removeItem("freshfold-byok");
       $("#byokKey").value = "";
-      $("#agentStatus").textContent = "Model settings deleted from this browser.";
+      $("#agentStatus").textContent = "Model settings deleted. The grounded assistant is ready without a key.";
     });
   </script>
 </body>

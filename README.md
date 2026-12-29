@@ -25,8 +25,10 @@ systems see the public agent network underneath.
 - `public/links.json` peer link map, version 1, no outbound peers.
 - `public/runtime.js` browser runtime. Loads and validates manifest and
   network, rejects duplicate or missing agents, runs the front agent in the
-  browser, grounded demo mode with no key, optional BYOK settings where the
-  key stays in the visitor browser.
+  browser, grounded mode with no key, and a real OpenAI compatible model loop
+  when a visitor saves a BYOK key. The key stays in the visitor browser and
+  is sent only to the chosen router. Irreversible booking asks for browser
+  confirmation before the site action runs.
 - Interface for users and agents on `public/index.html`, human booking form
   plus a customer facing assistant, a visible agent ready bridge for judges,
   technical agent links in a discreet section, and confirmation before any
@@ -77,7 +79,8 @@ The public GitHub repo is connected to Vercel, so pushes to `main` deploy
 the static site in `public` and the serverless functions in `api`.
 
 ## Remaining
-Run the organisers Stage 1 conformance checker against the live URL,
-Devpost description, screenshots, and the under two minute demo video
+Run the organisers Stage 1 conformance checker against the live URL after
+the model loop fix is deployed, then finish the Devpost description,
+screenshots, and the under two minute demo video
 narrated by Ajikson himself, then submit before 11 January 5:00pm WAT.
 Optional, Otari key for live LLM mode and NANDA Index registration.

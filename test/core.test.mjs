@@ -14,8 +14,12 @@ const n=JSON.parse(fs.readFileSync(new URL("../public/freshfold_laundry.network.
 const names=n.tools.map(t=>t.name);
 assert.ok(names.includes(m.networks[0].front_man));
 assert.equal(new Set(names).size,names.length);
-for(const t of n.tools){assert.ok(t.function.description);assert.ok(t.instructions);}
-for(const a of n.site_actions){assert.equal(a.function.parameters.type,"object");}
+const agents=n.tools.filter(t=>t.instructions);
+assert.equal(agents.length,2);
+for(const t of agents){assert.ok(t.function.description);assert.ok(t.function.parameters);assert.deepEqual(t.allow.to_downstream.sly_data,[]);}
+for(const name of m.actions.agentTools){assert.ok(names.includes(`website_${name}`),name);assert.ok(m.actions.effects[name],name);}
+assert.equal(m.actions.effects.create_booking,"irreversible");
+assert.equal(m.llm_router.mock,false);
 const links=JSON.parse(fs.readFileSync(new URL("../public/links.json",import.meta.url)));
 assert.equal(links.version,1);
 // booking logic
@@ -81,3 +85,46 @@ if(!/read it back/.test(r.reply)) r=await agent2.ask("Book a pickup Saturday at 
 assert.match(r.reply,/3 x Wash and Fold/);
 r=await agent2.ask("no"); assert.match(r.reply,/cancelled/);
 console.log("agent flow tests pass");
+
+// BYOK model loop: published instructions go to the chosen router, tools run
+// in the browser, and irreversible booking asks before saving.
+const { ACTION_DEFINITIONS } = await import("../public/action-definitions.js");
+assert.equal(ACTION_DEFINITIONS.find((a) => a.name === "create_booking").effect, "irreversible");
+const networkData = { manifest: m, entry: m.networks[0], network: n };
+const modelRequests = [];
+let modelStep = 0;
+const mockFetch = async (url, options) => {
+  modelRequests.push({ url, options, body: JSON.parse(options.body) });
+  modelStep += 1;
+  const message = modelStep === 1
+    ? { role: "assistant", content: "", tool_calls: [{ id: "call-1", type: "function", function: { name: "website_get_services", arguments: "{}" } }] }
+    : { role: "assistant", content: "Wash and Fold is available from the grounded catalog." };
+  return { ok: true, status: 200, json: async () => ({ choices: [{ message }] }) };
+};
+const modelAgent = new FreshFoldAgent({
+  networkData,
+  fetchImpl: mockFetch,
+  settingsProvider: () => ({ url: "https://api.otari.ai/api/v1", model: "alibaba/qwen3.8-flash", key: "test-key" }),
+});
+r = await modelAgent.ask("Please use one of your tools to help me.");
+assert.match(r.reply, /grounded catalog/);
+assert.equal(modelRequests[0].url, "https://api.otari.ai/api/v1/chat/completions");
+assert.equal(modelRequests[0].options.headers.Authorization, "Bearer test-key");
+assert.equal(modelRequests[0].body.messages[0].content, agents[0].instructions);
+assert.ok(modelRequests[0].body.tools.some((tool) => tool.function.name === "website_create_booking"));
+assert.equal(modelRequests[1].body.messages.at(-1).role, "tool");
+assert.match(modelRequests[1].body.messages.at(-1).content, /Wash and Fold/);
+
+let confirmations = 0;
+const refusingAgent = new FreshFoldAgent({
+  networkData,
+  settingsProvider: () => ({ key: "test-key" }),
+  confirmImpl: async () => { confirmations += 1; return false; },
+});
+const bookingArgs = { service_id: "wash-fold", quantity: 1, customer_name: "Stage 1 check", area: "Wuse", date: "2027-02-15", time: "08:00" };
+const beforeBookings = JSON.parse(localStorage.getItem("freshfold-bookings") || "[]").length;
+const refused = await refusingAgent.executeModelTool("website_create_booking", bookingArgs);
+assert.equal(confirmations, 1);
+assert.equal(refused.status, "cancelled");
+assert.equal(JSON.parse(localStorage.getItem("freshfold-bookings") || "[]").length, beforeBookings);
+console.log("BYOK model loop and confirmation tests pass");

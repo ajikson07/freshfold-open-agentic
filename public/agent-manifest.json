@@ -22,9 +22,9 @@
   ],
   "llm_router": {
     "base_url": "https://api.otari.ai/api/v1",
-    "mock": true,
+    "mock": false,
     "byok_router": "https://api.otari.ai/api/v1",
-    "note": "Works with no key in grounded demo mode. Visitors may add their own Otari or OpenAI compatible key in AI model settings."
+    "note": "Works with no key in grounded mode. When a visitor adds their own Otari or OpenAI compatible key, the browser runtime runs the published network through that router and the key stays in the visitor browser."
   },
   "allowed_peers": [],
   "peer_policy": {
@@ -63,7 +63,7 @@
   "deployment": {
     "mode": "static",
     "self_contained_runtime": true,
-    "browser_mock": true,
+    "browser_mock": false,
     "direct_byok": true,
     "direct_mcp_requires_cors": true,
     "public_mcp_facade": false
@@ -77,6 +77,13 @@
       "quote_booking",
       "create_booking",
       "get_booking"
-    ]
+    ],
+    "effects": {
+      "get_services": "read",
+      "check_availability": "read",
+      "quote_booking": "read",
+      "create_booking": "irreversible",
+      "get_booking": "read"
+    }
   }
 }
