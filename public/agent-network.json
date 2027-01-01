@@ -90,23 +90,166 @@
     },
     {
       "name": "website_get_services",
-      "toolbox": "website_get_services"
+      "toolbox": "website_get_services",
+      "function": {
+        "description": "List FreshFold Laundry services with prices in Nigerian naira, units, turnaround, pickup areas, slots and delivery rules. Read only.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "tools": []
     },
     {
       "name": "website_check_availability",
-      "toolbox": "website_check_availability"
+      "toolbox": "website_check_availability",
+      "function": {
+        "description": "Check FreshFold Laundry pickup slots for a date. Read only.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string",
+              "format": "date",
+              "description": "Pickup date in YYYY-MM-DD format."
+            }
+          },
+          "required": [
+            "date"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "tools": []
     },
     {
       "name": "website_quote_booking",
-      "toolbox": "website_quote_booking"
+      "toolbox": "website_quote_booking",
+      "function": {
+        "description": "Quote a FreshFold Laundry booking total from the synchronized catalog, including delivery. Read only.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "service_id": {
+              "type": "string",
+              "enum": [
+                "wash-fold",
+                "wash-iron",
+                "dry-clean",
+                "express",
+                "bedding"
+              ],
+              "description": "Service id from website_get_services."
+            },
+            "quantity": {
+              "type": "number",
+              "minimum": 1,
+              "description": "Number of bags, pieces or sets, according to the service unit."
+            }
+          },
+          "required": [
+            "service_id",
+            "quantity"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "tools": []
     },
     {
       "name": "website_create_booking",
-      "toolbox": "website_create_booking"
+      "toolbox": "website_create_booking",
+      "function": {
+        "description": "Create a FreshFold Laundry pickup booking. The browser asks the visitor to confirm the destination and arguments before this irreversible action runs.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "service_id": {
+              "type": "string",
+              "enum": [
+                "wash-fold",
+                "wash-iron",
+                "dry-clean",
+                "express",
+                "bedding"
+              ],
+              "description": "Service id from website_get_services."
+            },
+            "quantity": {
+              "type": "number",
+              "minimum": 1,
+              "description": "Number of bags, pieces or sets, according to the service unit."
+            },
+            "customer_name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Customer name the visitor gave."
+            },
+            "area": {
+              "type": "string",
+              "enum": [
+                "Wuse",
+                "Maitama",
+                "Gwarinpa",
+                "Utako",
+                "Asokoro",
+                "Jabi"
+              ],
+              "description": "Pickup area in Abuja."
+            },
+            "date": {
+              "type": "string",
+              "format": "date",
+              "description": "Pickup date in YYYY-MM-DD format."
+            },
+            "time": {
+              "type": "string",
+              "enum": [
+                "08:00",
+                "10:00",
+                "12:00",
+                "14:00",
+                "16:00",
+                "18:00"
+              ],
+              "description": "Pickup time."
+            }
+          },
+          "required": [
+            "service_id",
+            "quantity",
+            "customer_name",
+            "area",
+            "date",
+            "time"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "tools": []
     },
     {
       "name": "website_get_booking",
-      "toolbox": "website_get_booking"
+      "toolbox": "website_get_booking",
+      "function": {
+        "description": "Look up a FreshFold Laundry booking made in this browser by reference. Read only.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "reference": {
+              "type": "string",
+              "description": "Booking reference such as FF-ABC123."
+            }
+          },
+          "required": [
+            "reference"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "tools": []
     }
   ]
 }
